@@ -1,0 +1,135 @@
+import {themeStops,themeMarkers,regionPlaces,newPersonalId} from './explore.mjs';
+import {MapAdapter} from './map.mjs';
+import {categories,openStore,mergeRecords,normalizeRecord,parseBackup,parseCoordinates,validCoord,wgsToGcj,districtOf,regionStats,randomCandidates,chinaDate} from './store.mjs';
+const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const get=async p=>{const r=await fetch('./data/'+p);if(!r.ok)throw Error('无法读取 '+p);return r.json();};
+const statusText={want:'想去',lit:'已点亮',discovered:'新发现'};
+const filters=['全部',...categories];
+let db,records=[],landmarks=[],themes=[],manifest,adapter,activeTab='discovered',filter='全部',query='',selectedId=null,editing=null,pickDraft=null,lightTarget=null,toastTimer,pendingOnly=false,activeRegion=null,lastTab='discovered',openThemeId=null,regionStatus='all',themeReturnTop=0;
+const now=()=>new Date().toISOString();
+const toast=msg=>{$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800);};
+const placeFrom=f=>({id:'landmark:'+f.properties.id,linked_landmark_id:f.properties.id,name:f.properties.name,explore_category:f.properties.explore_category,explore_categories:f.properties.explore_categories||[],district:f.properties.district,status:'discovered',coord_system:'WGS84',coordinates:f.geometry.coordinates,location_pending:false,opening_hours:f.properties.opening_hours||'待核实',source_platform:'内置探索库',collect_reason:'',recommendation:f.properties.summary||'',tags:f.properties.tags||[],nearest_metro:f.properties.nearest_metro,is_transport_hub:!!f.properties.is_transport_hub});
+const landmarkById=id=>landmarks.find(p=>p.linked_landmark_id===id);
+function allPlaces(){const personal=records.filter(p=>!p.deleted);const linked=new Set(personal.map(p=>p.linked_landmark_id).filter(Boolean));return [...personal.map(p=>({...landmarkById(p.linked_landmark_id),...p})).filter(p=>!p.is_transport_hub),...landmarks.filter(p=>!p.is_transport_hub&&!linked.has(p.linked_landmark_id))];}
+function byCategory(p){return filter==='全部'||(p.explore_categories||[p.explore_category]).includes(filter);}
+function matched(p){return byCategory(p)&&(!query||[p.name,p.explore_category,p.district,p.address,p.collect_reason,p.recommendation,p.source_platform,...(p.tags||[])].join(' ').toLowerCase().includes(query));}
+const current=()=>allPlaces().find(p=>p.id===selectedId);
+const matches=()=>allPlaces().filter(matched);
+function nearest(p){if(p.near_metro_hint)return p.near_metro_hint+'（收藏时记录）';if(!p.coordinates||!p.nearest_metro)return '';let m=p.nearest_metro;return `${m.station} · ${m.lines.join('/')}号线 · 直线约 ${m.distance_m>=1000?(m.distance_m/1000).toFixed(1)+' km':m.distance_m+' m'}`;}
+const district=coords=>districtOf(coords,adapter.data.districts);
+function marker(status){return el('i','marker '+status,status==='lit'?'✓':status==='want'?'▣':'◆');}
+function btn(label,cls,action){const b=el('button',cls,label);b.type='button';b.addEventListener('click',action);return b;}
+const activeTheme=()=>themes.find(t=>t.id===openThemeId);
+const inContext=()=>activeTab==='themes'||activeTab==='regions';
+function currentThemeStop(p){return activeTab==='themes'?themeStops(activeTheme(),allPlaces()).find(s=>s.place?.id===p.id):null;}
+function regionList(list,places){
+  for(const r of regionStats(places,adapter.data.districts)){
+    const b=btn('','region-card',()=>{activeRegion=r.name;regionStatus='all';selectedId=null;adapter.focusRegion(r.name);refresh();$('panelScroll').scrollTop=0;});
+    const head=el('div','region-head');head.append(el('strong','',r.name),el('span','',r.lit+' / '+r.total));
+    const bar=el('div','region-bar'),fill=el('span');fill.style.width=(r.total?100*r.lit/r.total:0)+'%';bar.append(fill);b.append(head,bar);list.append(b);
+  }
+}
+function placeCard(p){
+  const b=el('button','place'+(p.id===selectedId?' active':''));b.type='button';b.append(marker(p.status));
+  const main=el('span','place-main');main.append(el('span','place-name',p.name));
+  const meta=el('span','place-meta');meta.append(el('span','',p.explore_category||''));
+  if(p.district)meta.append(el('span','',p.district));
+  if(activeTab==='regions')meta.append(el('span','',statusText[p.status]));
+  if(p.location_pending)meta.append(el('span','pending-label','待定位'));
+  if(p.status==='lit'&&p.lit_at)meta.append(el('span','',p.lit_at));main.append(meta);
+  if(p.status==='discovered'&&p.recommendation)main.append(el('span','place-tip',p.recommendation));
+  b.append(main,el('span','place-tail','›'));b.addEventListener('click',()=>select(p.id,true));return b;
+}
+const regionFilters=[['all','全部'],['unlit','未点亮'],['want','想去'],['discovered','新发现'],['lit','已点亮']];
+function renderRegionPlaces(list,places,items){
+  const stats=regionStats(places,adapter.data.districts).find(r=>r.name===activeRegion);
+  const section=el('div','region-context');
+  const title=btn('← 全部区县','text-button',()=>{activeRegion=null;regionStatus='all';selectedId=null;adapter.clearRegion();refresh();$('panelScroll').scrollTop=0;});
+  section.append(title,el('h3','region-name',activeRegion),el('p','muted','已点亮 '+stats.lit+' / '+stats.total+' · 当前显示 '+items.length+' 处'));
+  const filters=el('div','region-filters');
+  for(const [key,label] of regionFilters){const b=btn(label,'region-filter',()=>{regionStatus=key;selectedId=null;refresh();$('panelScroll').scrollTop=0;});b.setAttribute('aria-pressed',String(regionStatus===key));filters.append(b);}
+  section.append(filters);list.append(section);
+  for(const p of items)list.append(placeCard(p));
+  if(!items.length)list.append(el('p','empty','这个区暂时没有符合条件的已定位地点。'));
+}
+function refresh(){
+  if(!adapter)return;
+  const places=allPlaces(),lit=places.filter(p=>p.status==='lit'),want=places.filter(p=>p.status==='want'),pending=want.filter(p=>p.location_pending);
+  $('litCount').textContent=lit.length;$('wantCount').textContent=want.length;$('districtCount').textContent=regionStats(places,adapter.data.districts).filter(r=>r.lit>0).length;
+  const found=places.filter(matched),sel=places.find(p=>p.id===selectedId);
+  const scoped=activeTab==='regions'&&activeRegion?regionPlaces(found,adapter.data.districts,activeRegion,regionStatus):found;
+  const highlighted=activeTab==='themes'?themeMarkers(activeTheme(),places):[];
+  adapter.selectId=selectedId;
+  adapter.setThemeStops(highlighted);
+  const shown=scoped.filter(p=>p.status!=='discovered'||$('discoverMap').checked||p.id===selectedId);
+  if(sel&&!shown.some(p=>p.id===sel.id))shown.push(sel);
+  adapter.setPlaces(shown);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===activeTab)));
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+  $('regions').setAttribute('aria-pressed',String(activeTab==='regions'));
+  $('pendingOnly').hidden=activeTab!=='want';$('pendingOnly').textContent='待定位 '+pending.length;$('pendingOnly').setAttribute('aria-pressed',String(pendingOnly));
+  $('backRegions').hidden=activeTab!=='regions';
+  const list=$('list');list.replaceChildren();$('empty').hidden=true;
+  if(activeTab==='regions'){
+    $('listLabel').textContent=activeRegion?'区域探索 · '+activeRegion:'区域探索 · 已点亮 / 已定位';
+    if(activeRegion)renderRegionPlaces(list,places,scoped);else regionList(list,places);
+  }else if(activeTab==='themes'){$('listLabel').textContent='按主题探索';renderThemes(list,places);}
+  else{
+    const items=found.filter(p=>p.status===activeTab&&(!pendingOnly||activeTab!=='want'||p.location_pending));
+    $('listLabel').textContent=(activeTab==='want'?'你的收藏':activeTab==='lit'?'探索足迹':'本地推荐')+' · '+items.length;
+    for(const p of items)list.append(placeCard(p));
+    if(!items.length){$('empty').hidden=false;$('empty').textContent=query||filter!=='全部'?'没有符合筛选条件的地点。':activeTab==='want'?'暂无收藏。在新发现加入想去，或快速添加一个地点。':activeTab==='lit'?'还没有点亮地点。去过后留下你的第一枚探索足迹。':'暂时没有新的地点。';}
+  }
+  renderSelected();
+}
+function routeOverview(t){const points=themeMarkers(t,allPlaces());if(!points.length){toast('该主题暂时没有已定位站点');return;}adapter.focusTheme(points);}
+function returnTheme(){const t=activeTheme();selectedId=null;refresh();$('panelScroll').scrollTop=themeReturnTop;const section=[...document.querySelectorAll('.theme')].find(e=>e.dataset.themeId===t?.id);section?.scrollIntoView({block:'nearest'});}
+function selectThemeStop(entry){if(!entry?.place)return;if(!selectedId||!currentThemeStop(current()||{}))themeReturnTop=$('panelScroll').scrollTop;select(entry.place.id,true);}
+function renderThemes(list,places){
+  for(const t of themes){
+    if(query&&!((t.title+' '+t.subtitle+' '+t.stops.map(s=>s.name).join(' ')).toLowerCase().includes(query)))continue;
+    const open=openThemeId===t.id,section=el('section','theme'+(open?' theme-open':''));section.dataset.themeId=t.id;
+    const title=btn(t.title,'theme-title',()=>{openThemeId=open?null:t.id;selectedId=null;refresh();const target=[...document.querySelectorAll('.theme')].find(e=>e.dataset.themeId===t.id);target?.scrollIntoView({block:'nearest'});if(!open)routeOverview(t);});
+    title.setAttribute('aria-expanded',String(open));title.append(el('span','theme-chevron',open?'⌃':'⌄'));
+    section.append(title,el('p','',t.subtitle),el('p','muted',t.stops.length+' 处地点 · '+t.recommended_duration));
+    if(open){
+      const overview=btn('总览本路线','theme-overview',()=>routeOverview(t));section.append(overview);
+      const stops=el('div','theme-stops');
+      for(const entry of themeStops(t,places)){
+        const p=entry.place,b=btn('','stop'+(p?.id===selectedId?' active':''),()=>selectThemeStop(entry));
+        b.disabled=!p;b.append(el('span','stop-index',String(entry.index+1)),el('span','stop-name',p?.name||entry.stop.name));
+        if(p)b.append(marker(p.status));stops.append(b);
+      }
+      section.append(stops);
+    }
+    list.append(section);
+  }
+}
+function setPanelCollapsed(is){document.querySelector('.workspace').classList.toggle('collapsed',is);$('collapsePanel').textContent=is?'⌃':'⌄';$('collapsePanel').setAttribute('aria-label',is?'展开地点列表':'收起地点列表');}
+function select(id,focus=false){const p=allPlaces().find(p=>p.id===id);if(!p)return;selectedId=id;if(focus&&p.coordinates)adapter.focus(p);if(activeTab!=='themes'&&activeTab!=='regions'&&activeTab!==p.status)activeTab=p.status;if(p.status==='want'&&!p.location_pending)pendingOnly=false;setPanelCollapsed(false);refresh();$('panelScroll').scrollTop=0;}
+function openLink(label,href){const a=el('a','external-link',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function externalLinks(p){const row=el('div','external-links');const kw=encodeURIComponent('昆明 '+p.name);if(p.coordinates){const [x,y]=wgsToGcj(p.coordinates);const to=`${x.toFixed(7)},${y.toFixed(7)},${p.name}`;row.append(openLink('高德导航 ↗',`https://uri.amap.com/navigation?to=${encodeURIComponent(to)}&mode=walk&coordinate=gaode&callnative=1&src=kunming-wander`));}row.append(openLink('小红书 ↗',`https://www.xiaohongshu.com/search_result?keyword=${kw}`),openLink('大众点评 ↗',`https://www.dianping.com/search/keyword/267/0_${kw}`));return row;}
+function renderSelected(){const p=current(),box=$('selected');box.replaceChildren();if(!p){box.hidden=true;return;}box.hidden=false;const t=activeTheme(),step=currentThemeStop(p);if(step&&t){const nav=el('div','theme-detail-nav');nav.append(btn('← 返回主题：'+t.title,'theme-back',returnTheme));const controls=el('div','theme-nav-controls'),entries=themeStops(t,allPlaces());const prev=btn('‹ 上一站','button secondary',()=>selectThemeStop(entries[step.index-1])),next=btn('下一站 ›','button secondary',()=>selectThemeStop(entries[step.index+1]));prev.disabled=step.index===0||!entries[step.index-1]?.place;next.disabled=step.index===entries.length-1||!entries[step.index+1]?.place;controls.append(prev,el('span','step-count',(step.index+1)+' / '+entries.length),next);nav.append(controls);box.append(nav);}const head=el('div','selected-head');head.append(el('h3','',p.name),btn('×','icon-button',()=>{if(step){returnTheme();return;}selectedId=null;refresh();}));box.append(head,el('p','meta',[statusText[p.status],p.district,p.explore_category,p.location_pending?'待定位':''].filter(Boolean).join(' · ')));const field=(label,value)=>{const div=el('p','field');div.append(el('b','',label+'：'),document.createTextNode(value));box.append(div);};field('营业时间',p.opening_hours||'待核实');if(p.recommendation)field('地点简介',p.recommendation);if(p.collect_reason)field('收藏理由',p.collect_reason);if(p.source_platform&&p.status!=='discovered')field('来源',p.source_platform);if(p.address)field('地址',p.address);const n=nearest(p);if(n)field('附近地铁',n);if(p.status==='lit'){field('点亮日期',p.lit_at||'未记录');if(p.visit_note)field('真实感受',p.visit_note);if(p.revisit_intent)field('复刷意愿',({recommended:'推荐复刷',not_recommended:'不太想再去',undecided:'还不确定'})[p.revisit_intent]);}const a=el('div','selected-actions');if(p.status==='discovered'){a.append(btn('加入想去','button secondary',()=>collect(p)),btn('✓ 直接点亮','button primary',()=>openLight(p)));}else if(p.status==='want'){a.append(btn('✓ 点亮地点','button primary',()=>openLight(p)),btn(p.location_pending?'补充位置':'编辑','button secondary',()=>openEdit(p)));}else{a.append(btn('编辑点亮笔记','button primary',()=>openLight(p)),btn(p.location_pending?'补充位置':'编辑地点','button secondary',()=>openEdit(p)));}box.append(a);if(p.status==='lit')box.append(btn('改为想去','text-button undo-lit',()=>undoLight(p)));box.append(externalLinks(p));}
+async function persist(newRecords){try{const merged=mergeRecords(records,newRecords);await db.write(merged.records);records=merged.records;refresh();return true;}catch(e){$('storageStatus').textContent='保存失败 · 请导出备份';toast('保存失败：'+e.message);return false;}}
+function personal(p,status,extra={}){const old=records.find(r=>r.id===p.id);let t=now();if(old&&Date.parse(t)<=Date.parse(old.updated_at))t=new Date(Date.parse(old.updated_at)+1).toISOString();return normalizeRecord({...p,status,source_platform:p.source_platform||'内置探索库',created_at:old?.created_at||t,updated_at:t,deleted:false,...extra});}
+async function collect(p){const next=personal(p,'want',{collect_reason:p.collect_reason||''});if(await persist([next])){if(!inContext())activeTab='want';pendingOnly=false;select(next.id);toast('已加入想去');}}
+async function undoLight(p){const next=personal(p,'want');if(await persist([next])){if(!inContext())activeTab='want';pendingOnly=false;select(next.id);toast('已改为想去，原记录保留');}}
+const lightForm=$('lightForm');function openLight(p){lightTarget=p;$('lightTitle').textContent=p.status==='lit'?'编辑点亮笔记':'点亮 '+p.name;$('lightDate').textContent=p.status==='lit'?`点亮日期：${p.lit_at||'未记录'}`:`将记录 ${chinaDate()} · ${p.name}`;lightForm.elements.visitNote.value=p.visit_note||'';lightForm.elements.revisitIntent.value=p.revisit_intent||'';$('confirmLight').textContent=p.status==='lit'?'保存笔记':'✓ 确认点亮';$('lightDialog').showModal();}
+lightForm.addEventListener('submit',async e=>{e.preventDefault();const p=lightTarget;if(!p)return;const next=personal(p,'lit',{lit_at:p.status==='lit'?p.lit_at:chinaDate(),visit_note:lightForm.elements.visitNote.value,revisit_intent:lightForm.elements.revisitIntent.value||null});if(await persist([next])){$('lightDialog').close();if(!inContext())activeTab='lit';select(next.id);if(p.status!=='lit'){toast('✦ 已点亮 '+p.name);document.querySelector('.progress-strip').classList.add('just-lit');setTimeout(()=>document.querySelector('.progress-strip').classList.remove('just-lit'),650);}else toast('点亮笔记已保存');}});
+const form=$('editForm');const f=()=>form.elements;
+function rawDraft(){return {name:f().placeName.value,explore_category:f().category.value,source_platform:f().sourcePlatform.value,collect_reason:f().collectReason.value,opening_hours:f().openingHours.value,near_metro_hint:f().metroHint.value,address:f().address.value,coordinateText:f().coordinatesText.value,gcj:f().gcj.checked};}
+function openEdit(p=null,draft=null){editing=p;const v=draft||p||{};$('editTitle').textContent=p?'编辑地点':'快速收藏';f().placeName.value=v.name||'';f().category.value=v.explore_category|| (filter==='全部'?'地道美食':filter);const platform=v.source_platform||'';if(platform&&![...f().sourcePlatform.options].some(o=>o.value===platform))f().sourcePlatform.append(el('option','',platform));f().sourcePlatform.value=platform;f().collectReason.value=v.collect_reason||'';f().openingHours.value=v.opening_hours==='待核实'?'':v.opening_hours||'';f().metroHint.value=v.near_metro_hint||'';f().address.value=v.address||'';f().coordinatesText.value=v.coordinateText??(v.coordinates?v.coordinates.join(', '):'');f().gcj.checked=!!v.gcj;$('positionDetails').open=!!draft||!!p?.location_pending&&!!p?.near_metro_hint;$('deletePlace').hidden=!p||p.status==='discovered';$('formError').textContent='';locationLabel();if(!$('editDialog').open)$('editDialog').showModal();}
+function locationLabel(){try{const coords=parseCoordinates(f().coordinatesText.value,f().gcj.checked);$('locationText').textContent=coords?`${coords[0].toFixed(5)}, ${coords[1].toFixed(5)} · WGS-84`:'待定位，先收藏也可以';}catch(e){$('locationText').textContent=e.message;}}
+f().coordinatesText.addEventListener('input',locationLabel);f().gcj.addEventListener('change',locationLabel);$('clearLocation').addEventListener('click',()=>{f().coordinatesText.value='';f().gcj.checked=false;locationLabel();});
+form.addEventListener('submit',async event=>{event.preventDefault();let coord;try{coord=parseCoordinates(f().coordinatesText.value,f().gcj.checked);}catch(e){$('formError').textContent=e.message;$('positionDetails').open=true;return;}const v=rawDraft();if(!v.name.trim()){$('formError').textContent='请输入地点名称。';return;}const t=now(),old=editing,oldCats=old?.explore_category===v.explore_category?old.explore_categories:[v.explore_category];const next=personal({...old,...v,id:old?.id||newPersonalId(),linked_landmark_id:old?.linked_landmark_id||null,explore_categories:oldCats||[v.explore_category],coordinates:coord,district:coord?district(coord):'',created_at:old?.created_at||t},old?.status==='lit'?'lit':'want',{source_platform:v.source_platform});if(await persist([next])){$('editDialog').close();if(!old||!inContext()){if(activeTab==='regions'){activeRegion=null;adapter.clearRegion();}activeTab=next.status;filter='全部';query='';$('search').value='';}pendingOnly=false;select(next.id,!!coord);toast(coord?'地点已保存':'已收藏，可以稍后补充位置');}});
+$('deletePlace').addEventListener('click',async()=>{if(!editing||!confirm(`删除「${editing.name}」的个人记录？`))return;const p=personal(editing,editing.status,{deleted:true});if(await persist([p])){selectedId=null;$('editDialog').close();refresh();toast('已删除个人记录');}});
+function startPick(station=null){if(!adapter.ready){$('formError').textContent='地图尚未加载完成，可以先保存待定位。';return;}pickDraft=rawDraft();$('editDialog').close();adapter.pick=true;$('pickBanner').hidden=false;adapter.container.closest('.map-area').classList.add('picking');adapter.schedule();if(station)adapter.focusStation(station);if(matchMedia('(max-width:680px) and (orientation:portrait)').matches)setPanelCollapsed(true);}
+$('pickLocation').addEventListener('click',()=>startPick());$('stationPick').addEventListener('click',()=>{const name=f().metroHint.value.trim();const station=adapter.data.stations.features.find(a=>a.properties.name===name);if(!station){$('formError').textContent='请从运营地铁站列表选择一个准确站名。';return;}startPick(station);});
+function stopPick(coord){if(!pickDraft)return;adapter.pick=false;$('pickBanner').hidden=true;adapter.container.closest('.map-area').classList.remove('picking');adapter.schedule();if(coord&&validCoord(coord)){pickDraft.coordinateText=coord.map(v=>v.toFixed(7)).join(', ');pickDraft.gcj=false;}const draft=pickDraft;pickDraft=null;setPanelCollapsed(false);openEdit(editing,draft);}
+$('cancelPick').addEventListener('click',()=>stopPick(null));
+function switchTab(tab){if(tab!=='regions'){adapter.clearRegion();activeRegion=null;regionStatus='all';}activeTab=tab;selectedId=null;pendingOnly=false;refresh();$('panelScroll').scrollTop=0;}
+function configure(){for(const c of categories){const o=el('option','',c);o.value=c;$('editCategory').append(o);}for(const n of adapter.data.stations.features.map(f=>f.properties.name).sort((a,b)=>a.localeCompare(b,'zh-CN'))){const o=el('option');o.value=n;$('stationOptions').append(o);}for(const name of filters){const b=btn(name,'category',()=>{filter=name;selectedId=null;refresh();});b.dataset.filter=name;$('categories').append(b);}for(const l of manifest.layers.metro_lines){const b=btn(l.line_number+'号','line-button',()=>{if(adapter.lines.has(l.line_number))adapter.lines.delete(l.line_number);else adapter.lines.add(l.line_number);b.setAttribute('aria-pressed',String(adapter.lines.has(l.line_number)));adapter.schedule();});b.style.setProperty('--line-color',l.color);b.prepend(el('i'));b.setAttribute('aria-pressed','true');$('metroLines').append(b);}for(const k of ['metro','stations','districts','roads','river']){$(k).addEventListener('change',()=>{adapter[k]=$(k).checked;adapter.schedule();if(k==='metro'){$('metroLines').querySelectorAll('button').forEach(b=>b.disabled=!adapter.metro);$('stations').disabled=!adapter.metro;}});} $('discoverMap').addEventListener('change',refresh);$('layers').addEventListener('click',()=>{const hidden=$('layerContent').hidden=!$('layerContent').hidden;$('layers').setAttribute('aria-expanded',String(!hidden));$('layersChevron').textContent=hidden?'›':'⌄';});document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));$('pendingOnly').addEventListener('click',()=>{pendingOnly=!pendingOnly;selectedId=null;refresh();});$('regions').addEventListener('click',()=>{if(activeTab==='regions'){switchTab(lastTab);return;}lastTab=activeTab;switchTab('regions');setPanelCollapsed(false);});$('backRegions').addEventListener('click',()=>switchTab(lastTab));$('search').addEventListener('input',()=>{query=$('search').value.trim().toLowerCase();if(query){if(!inContext()){const a=matches();if(!a.some(p=>p.status===activeTab)&&a.length)activeTab=a[0].status;}}selectedId=null;pendingOnly=false;refresh();});$('reset').addEventListener('click',()=>adapter.reset());$('overview').addEventListener('click',()=>adapter.overview());$('zoomIn').addEventListener('click',()=>adapter.changeZoom(1));$('zoomOut').addEventListener('click',()=>adapter.changeZoom(-1));$('random').addEventListener('click',()=>{const pool=randomCandidates(allPlaces().filter(byCategory));if(!pool.length)return toast('当前分类没有可定位的未点亮地点');query='';$('search').value='';pendingOnly=false;adapter.clearRegion();activeRegion=null;const p=pool[Math.floor(Math.random()*pool.length)];activeTab=p.status;select(p.id,true);});$('add').addEventListener('click',()=>openEdit());$('backup').addEventListener('click',()=>$('backupDialog').showModal());$('about').addEventListener('click',()=>$('aboutDialog').showModal());document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));$('collapsePanel').addEventListener('click',()=>setPanelCollapsed(!document.querySelector('.workspace').classList.contains('collapsed')));$('export').addEventListener('click',()=>{const data={schema_version:'1.2',app_name:'昆明漫游',coord_system:'WGS84',exported_at:now(),status_enum:statusText,explore_category_enum:categories,places:records};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`昆明漫游-${chinaDate()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('backupResult').textContent=`已导出 ${records.filter(p=>!p.deleted).length} 条个人记录。`;});$('import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>30*1024*1024)throw Error('文件太大');const incoming=parseBackup(JSON.parse(await f.text()));const m=mergeRecords(records,incoming);if(await persist(m.records))$('backupResult').textContent=`导入完成：${m.changed} 条新增或更新。`;}catch(err){$('backupResult').textContent='导入失败：'+err.message;}e.target.value='';});$('prepareOffline').addEventListener('click',prepareOffline);if(!isSecureContext){$('prepareOffline').disabled=true;$('backupResult').textContent='局域网 HTTP 模式：地图可用，离线安装/缓存需本机或 HTTPS。';}if(matchMedia('(max-width:680px) and (orientation:portrait)').matches)$('layers').click();}
+function mapChange(){if(adapter.ready){$('mapLoading').hidden=true;$('offline').textContent='离线底图 · MapLibre';}else if(adapter.error){$('mapLoading').textContent='地图加载失败：'+adapter.error;$('offline').textContent='地图异常';}const meters=40075016.686*Math.cos(25*Math.PI/180)/adapter.world()*80;$('scale').textContent='约 '+(meters>=1000?(meters/1000).toFixed(1)+' km':Math.round(meters)+' m')+' / 80px';}
+let swRegistration;async function prepareOffline(){try{if(!('serviceWorker' in navigator)||!isSecureContext)throw Error('此浏览器环境不支持离线缓存，请使用本机 localhost 或 HTTPS');$('backupResult').textContent='正在准备离线资源（约 30 MB）…';const reg=swRegistration||await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;const target=reg.active||navigator.serviceWorker.controller;if(!target)throw Error('离线服务尚未就绪，请稍后重试');const channel=new MessageChannel();const result=new Promise((resolve,reject)=>{const id=setTimeout(()=>reject(Error('缓存超时，请保持页面打开后重试')),60000);channel.port1.onmessage=e=>{clearTimeout(id);e.data?.ok?resolve():reject(Error(e.data?.error||'缓存失败'));};});target.postMessage({type:'PREPARE_MAP'},[channel.port2]);await result;$('backupResult').textContent='离线地图缓存完成。建议关闭网络后测试重开。';}catch(e){$('backupResult').textContent='离线缓存：'+e.message;}}
+async function init(){try{manifest=await get('manifest.json');if(manifest.version!=='1.2.0')throw Error('请使用 v1.2 数据包');const [city,districts,lakes,river,landmark,stations,theme,...lines]=await Promise.all([get('geo/kunming-city.geojson'),get('geo/kunming-districts.geojson'),get('geo/kunming-lakes.geojson'),get('geo/kunming-panlong-river.geojson'),get('geo/kunming-landmarks.geojson'),get('metro/stations-all.geojson'),get('curated/themes-and-routes.json'),...manifest.layers.metro_lines.map(l=>get(l.file))]);landmarks=landmark.features.map(placeFrom);themes=theme.themes;const data={city,districts,lakes,river,stations,metroLines:lines.map((l,i)=>({number:manifest.layers.metro_lines[i].line_number,color:manifest.layers.metro_lines[i].color,features:l.features})),colors:Object.fromEntries(manifest.layers.metro_lines.map(l=>[l.line_number,l.color]))};adapter=new MapAdapter($('map'),data,id=>select(id,false),stopPick,mapChange);db=await openStore();records=(await db.read()).map(normalizeRecord);$('storageStatus').textContent='本机保存 · IndexedDB';configure();refresh();adapter.load();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js').then(reg=>swRegistration=reg).catch(e=>console.warn('Offline shell:',e.message));}catch(e){console.error(e);$('mapLoading').textContent='无法启动：'+e.message;$('storageStatus').textContent='启动失败';}}
+init();

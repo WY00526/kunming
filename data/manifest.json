@@ -1,0 +1,177 @@
+{
+  "name": "昆明城市探索地图基础离线地理数据包",
+  "version": "1.2.0",
+  "generated_at": "2026-12-26",
+  "crs": "EPSG:4326",
+  "coordinate_note": "标准 GeoJSON (WGS-84)。对接 MapLibre/OSM 离线底图或天地图无需转换；若渲染到高德/腾讯(GCJ-02)底图，请在前端渲染适配层做 wgs84ToGcj02 转换，勿篡改原始文件。",
+  "license": {
+    "name": "Open Database License (ODbL) 1.0",
+    "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+    "url": "https://www.openstreetmap.org/copyright"
+  },
+  "layers": {
+    "geo": [
+      {
+        "id": "kunming-city",
+        "name": "昆明市边界",
+        "file": "geo/kunming-city.geojson",
+        "geometry_type": "MultiPolygon/Polygon",
+        "feature_count": 1,
+        "default_visible": true
+      },
+      {
+        "id": "kunming-districts",
+        "name": "昆明14个县级行政区",
+        "file": "geo/kunming-districts.geojson",
+        "geometry_type": "MultiPolygon/Polygon",
+        "feature_count": 14,
+        "default_visible": true
+      },
+      {
+        "id": "kunming-lakes",
+        "name": "昆明主要湖泊与水体",
+        "file": "geo/kunming-lakes.geojson",
+        "geometry_type": "MultiPolygon/Polygon",
+        "feature_count": 28,
+        "default_visible": true
+      },
+      {
+        "id": "kunming-panlong-river",
+        "name": "盘龙江水系（主城段）",
+        "file": "geo/kunming-panlong-river.geojson",
+        "geometry_type": "MultiLineString/LineString",
+        "feature_count": 2,
+        "default_visible": false
+      },
+      {
+        "id": "kunming-landmarks",
+        "name": "昆明核心探索地标",
+        "file": "geo/kunming-landmarks.geojson",
+        "geometry_type": "Point",
+        "feature_count": 90,
+        "default_visible": true
+      }
+    ],
+    "metro_lines": [
+      {
+        "line_id": "line-1",
+        "line_number": "1",
+        "name": "昆明地铁1号线",
+        "color": "#BF3334",
+        "endpoints": "环城南路 — 大学城南 / 昆明南火车站（与2号线在环城南路贯通运营）",
+        "file": "metro/line-1.geojson",
+        "station_count": 22,
+        "track_length_km_approx": 34.01,
+        "size_kb": 16.6
+      },
+      {
+        "line_id": "line-2",
+        "line_number": "2",
+        "name": "昆明地铁2号线",
+        "color": "#235A99",
+        "endpoints": "北部汽车站 — 环城南路（与1号线在环城南路贯通运营）",
+        "file": "metro/line-2.geojson",
+        "station_count": 14,
+        "track_length_km_approx": 12.44,
+        "size_kb": 7.8
+      },
+      {
+        "line_id": "line-3",
+        "line_number": "3",
+        "name": "昆明地铁3号线",
+        "color": "#FE4998",
+        "endpoints": "西山公园 — 东部汽车站",
+        "file": "metro/line-3.geojson",
+        "station_count": 20,
+        "track_length_km_approx": 22.65,
+        "size_kb": 12.6
+      },
+      {
+        "line_id": "line-4",
+        "line_number": "4",
+        "name": "昆明地铁4号线",
+        "color": "#DD8800",
+        "endpoints": "金川路 — 昆明南火车站",
+        "file": "metro/line-4.geojson",
+        "station_count": 29,
+        "track_length_km_approx": 43.09,
+        "size_kb": 17.9
+      },
+      {
+        "line_id": "line-5",
+        "line_number": "5",
+        "name": "昆明地铁5号线",
+        "color": "#2AA844",
+        "endpoints": "世博园 — 宝丰",
+        "file": "metro/line-5.geojson",
+        "station_count": 22,
+        "track_length_km_approx": 26.07,
+        "size_kb": 13.3
+      },
+      {
+        "line_id": "line-6",
+        "line_number": "6",
+        "name": "昆明地铁6号线",
+        "color": "#0290A4",
+        "endpoints": "塘子巷 — 机场中心",
+        "file": "metro/line-6.geojson",
+        "station_count": 8,
+        "track_length_km_approx": 24.68,
+        "size_kb": 10.1
+      }
+    ],
+    "metro_stations_all": {
+      "id": "metro-stations-all",
+      "name": "全部运营地铁站（去重）",
+      "file": "metro/stations-all.geojson",
+      "feature_count": 103,
+      "default_visible": false,
+      "note": "各条线路文件已内含该线站点；此汇总文件便于全网搜索、去重标注换乘站。"
+    }
+  },
+  "basemap_offline": {
+    "pmtiles": "tiles/kunming.pmtiles",
+    "size_mb": 24.96,
+    "bbox": [
+      102.15,
+      24.35,
+      103.68,
+      26.55
+    ],
+    "minzoom": 0,
+    "maxzoom": 14,
+    "schema": "Protomaps Basemap v4",
+    "source_build": "https://build.protomaps.com/20261226.pmtiles",
+    "style_json": "tiles/style-kunming-light.json",
+    "sprites_prefix": "tiles/assets/sprites/light",
+    "glyphs_template": "tiles/assets/fonts/{fontstack}/{range}.pbf",
+    "cjk_rendering_hint": "MapLibre GL JS 需启用 localIdeographFontFamily 本地渲染中文字体"
+  },
+  "curated": {
+    "themes_and_routes": {
+      "file": "curated/themes-and-routes.json",
+      "theme_count": 7
+    }
+  },
+  "templates": {
+    "personal_places": {
+      "file": "templates/personal-places.template.json",
+      "description": "个人打卡/收藏本地 IndexedDB 与 JSON 导出导入合并的数据结构模板"
+    }
+  },
+  "app_alignment": {
+    "app_name": "昆明漫游",
+    "explore_categories": [
+      "散步拍照",
+      "风土人情",
+      "地道美食",
+      "购物淘货"
+    ],
+    "status_enum": {
+      "discovered": "新发现",
+      "want": "想去",
+      "lit": "已点亮"
+    },
+    "v1_scope": "离线优先、无账号、无付费服务、无站内复杂导航、无地点照片；支持待定位快录与备份合并。"
+  }
+}

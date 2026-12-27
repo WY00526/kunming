@@ -1,0 +1,718 @@
+{
+  "name": "昆明城市探索主题清单（离线版）",
+  "version": "1.0.0",
+  "generated_at": "2026-12-26",
+  "notes": "每条主题的所有节点均通过 landmark_id 关联 geo/kunming-landmarks.geojson 真实 OSM 点位，未重复硬编码坐标。",
+  "themes": [
+    {
+      "id": "theme-cuihu-oldtown",
+      "title": "翠湖·老城文艺 Citywalk",
+      "subtitle": "百年校园、翠湖烟火、独立咖啡与老街古巷一次走透",
+      "recommended_duration": "半天至一天（纯步行约 4～6 km）",
+      "best_season": "四季皆宜（冬季看海鸥、11月云大看银杏）",
+      "suggested_metro": [
+        "5号线 圆通山/华山西路/五一路",
+        "3号线 五一路/潘家湾"
+      ],
+      "stops": [
+        {
+          "landmark_id": "way/24044964",
+          "name": "翠湖公园",
+          "category": "公园湿地",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "华山西路",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 539
+          }
+        },
+        {
+          "landmark_id": "way/24046825",
+          "name": "云南陆军讲武堂历史博物馆",
+          "category": "历史文化",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "潘家湾",
+            "lines": [
+              "3"
+            ],
+            "distance_m": 686
+          }
+        },
+        {
+          "landmark_id": "way/24046824",
+          "name": "云南大学（东陆校区）",
+          "category": "高校校园",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "小菜园",
+            "lines": [
+              "4"
+            ],
+            "distance_m": 818
+          }
+        },
+        {
+          "landmark_id": "way/24046827",
+          "name": "先生坡",
+          "category": "街区夜市",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "华山西路",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 934
+          }
+        },
+        {
+          "landmark_id": "way/1333236124",
+          "name": "文林街",
+          "category": "街区夜市",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "潘家湾",
+            "lines": [
+              "3"
+            ],
+            "distance_m": 914
+          }
+        },
+        {
+          "landmark_id": "way/323412623",
+          "name": "文化巷",
+          "category": "街区夜市",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "潘家湾",
+            "lines": [
+              "3"
+            ],
+            "distance_m": 1052
+          }
+        },
+        {
+          "landmark_id": "way/245760335",
+          "name": "昆明老街",
+          "category": "街区夜市",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "五一路",
+            "lines": [
+              "3",
+              "5"
+            ],
+            "distance_m": 374
+          }
+        },
+        {
+          "landmark_id": "node/9371841458",
+          "name": "东方书店",
+          "category": "文博书店",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "五一路",
+            "lines": [
+              "3",
+              "5"
+            ],
+            "distance_m": 369
+          }
+        },
+        {
+          "landmark_id": "way/274476821",
+          "name": "抗战胜利纪念堂",
+          "category": "历史文化",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "华山西路",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 414
+          }
+        },
+        {
+          "landmark_id": "way/35861034",
+          "name": "南强街巷",
+          "category": "街区夜市",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "五一路",
+            "lines": [
+              "3",
+              "5"
+            ],
+            "distance_m": 714
+          }
+        },
+        {
+          "landmark_id": "way/1259609778",
+          "name": "金马碧鸡坊（金马坊）",
+          "category": "历史文化",
+          "district": "西山区",
+          "nearest_metro": {
+            "station": "五一路",
+            "lines": [
+              "3",
+              "5"
+            ],
+            "distance_m": 666
+          }
+        }
+      ]
+    },
+    {
+      "id": "theme-dianchi-gulls-sunset",
+      "title": "环滇池观鸥与湿地日落线",
+      "subtitle": "串联滇池北岸至东岸最精华的观鸥长堤、水杉湿地与落日湖景",
+      "recommended_duration": "大半天至一天（建议骑行/公交/地铁5号线组合）",
+      "best_season": "11月-次年3月（红嘴鸥 + 水杉红叶最佳）",
+      "suggested_metro": [
+        "5号线 大坝/迎海路/宝丰"
+      ],
+      "stops": [
+        {
+          "landmark_id": "way/1019939632",
+          "name": "海埂大坝",
+          "category": "公园湿地",
+          "district": "西山区",
+          "nearest_metro": {
+            "station": "迎海路",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 1802
+          }
+        },
+        {
+          "landmark_id": "relation/16653638",
+          "name": "海埂公园",
+          "category": "公园湿地",
+          "district": "西山区",
+          "nearest_metro": {
+            "station": "渔户村",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 2012
+          }
+        },
+        {
+          "landmark_id": "way/1060951333",
+          "name": "海洪湿地公园",
+          "category": "公园湿地",
+          "district": "西山区",
+          "nearest_metro": {
+            "station": "金家河",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 1161
+          }
+        },
+        {
+          "landmark_id": "way/905034779",
+          "name": "星海半岛生态湿地公园",
+          "category": "公园湿地",
+          "district": "官渡区",
+          "nearest_metro": {
+            "station": "福保",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 888
+          }
+        },
+        {
+          "landmark_id": "way/1150328042",
+          "name": "宝丰湿地公园",
+          "category": "公园湿地",
+          "district": "官渡区",
+          "nearest_metro": {
+            "station": "宝丰",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 1342
+          }
+        },
+        {
+          "landmark_id": "way/760727961",
+          "name": "斗南湿地公园",
+          "category": "公园湿地",
+          "district": "呈贡区",
+          "nearest_metro": {
+            "station": "梅子村",
+            "lines": [
+              "4"
+            ],
+            "distance_m": 2090
+          }
+        },
+        {
+          "landmark_id": "way/759082153",
+          "name": "捞鱼河湿地公园",
+          "category": "公园湿地",
+          "district": "呈贡区",
+          "nearest_metro": {
+            "station": "祥丰街",
+            "lines": [
+              "4"
+            ],
+            "distance_m": 5300
+          }
+        }
+      ]
+    },
+    {
+      "id": "theme-xishan-daguan",
+      "title": "篆新烟火·大观楼·西山登高线",
+      "subtitle": "早起逛昆明最地道菜市场吃早点，午后大观楼赏景、登西山龙门俯瞰滇池",
+      "recommended_duration": "一天",
+      "best_season": "四季皆宜（晴天视野最佳）",
+      "suggested_metro": [
+        "3号线 西山公园（直达茶马花街与西山景区）"
+      ],
+      "stops": [
+        {
+          "landmark_id": "way/37594906",
+          "name": "大观篆新农贸市场",
+          "category": "街区夜市",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "潘家湾",
+            "lines": [
+              "3"
+            ],
+            "distance_m": 837
+          }
+        },
+        {
+          "landmark_id": "relation/13751688",
+          "name": "大观公园",
+          "category": "公园湿地",
+          "district": "西山区",
+          "nearest_metro": {
+            "station": "福海",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 1739
+          }
+        },
+        {
+          "landmark_id": "way/1094543857",
+          "name": "大观楼",
+          "category": "历史文化",
+          "district": "西山区",
+          "nearest_metro": {
+            "station": "福海",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 1867
+          }
+        },
+        {
+          "landmark_id": "way/1027264477",
+          "name": "西山茶马花街",
+          "category": "街区夜市",
+          "district": "西山区",
+          "nearest_metro": {
+            "station": "西山公园",
+            "lines": [
+              "3"
+            ],
+            "distance_m": 316
+          }
+        },
+        {
+          "landmark_id": "way/36808771",
+          "name": "西山风景名胜区",
+          "category": "自然山岳",
+          "district": "西山区",
+          "nearest_metro": {
+            "station": "西山公园",
+            "lines": [
+              "3"
+            ],
+            "distance_m": 2319
+          }
+        },
+        {
+          "landmark_id": "node/427591976",
+          "name": "西山龙门",
+          "category": "历史文化",
+          "district": "西山区",
+          "nearest_metro": {
+            "station": "渔户村",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 4306
+          }
+        }
+      ]
+    },
+    {
+      "id": "theme-old-history-railway",
+      "title": "西南联大、民国旧居与滇越铁路寻踪",
+      "subtitle": "聚焦昆明近现代人文、建筑与百年米轨铁路历史",
+      "recommended_duration": "大半天",
+      "best_season": "四季皆宜（含多个室内场馆，雨天首选）",
+      "suggested_metro": [
+        "2/4/5号线 火车北站",
+        "5号线 华山西路/五一路"
+      ],
+      "stops": [
+        {
+          "landmark_id": "way/959801293",
+          "name": "西南联大旧址与博物馆",
+          "category": "文博书店",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "苏家塘",
+            "lines": [
+              "4"
+            ],
+            "distance_m": 899
+          }
+        },
+        {
+          "landmark_id": "way/1205146848",
+          "name": "卢汉公馆",
+          "category": "历史文化",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "华山西路",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 426
+          }
+        },
+        {
+          "landmark_id": "way/1205146722",
+          "name": "朱德旧居",
+          "category": "历史文化",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "华山西路",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 438
+          }
+        },
+        {
+          "landmark_id": "node/10024249395",
+          "name": "昆明聂耳故居",
+          "category": "历史文化",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "五一路",
+            "lines": [
+              "3",
+              "5"
+            ],
+            "distance_m": 258
+          }
+        },
+        {
+          "landmark_id": "relation/20687048",
+          "name": "文明街马家大院",
+          "category": "历史文化",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "五一路",
+            "lines": [
+              "3",
+              "5"
+            ],
+            "distance_m": 379
+          }
+        },
+        {
+          "landmark_id": "node/2528936603",
+          "name": "福林堂",
+          "category": "历史文化",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "五一路",
+            "lines": [
+              "3",
+              "5"
+            ],
+            "distance_m": 415
+          }
+        },
+        {
+          "landmark_id": "way/37356952",
+          "name": "云南美术馆",
+          "category": "文博书店",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "五一路",
+            "lines": [
+              "3",
+              "5"
+            ],
+            "distance_m": 141
+          }
+        },
+        {
+          "landmark_id": "way/993108204",
+          "name": "云南铁路博物馆",
+          "category": "文博书店",
+          "district": "盘龙区",
+          "nearest_metro": {
+            "station": "火车北站",
+            "lines": [
+              "2",
+              "4",
+              "5"
+            ],
+            "distance_m": 94
+          }
+        },
+        {
+          "landmark_id": "way/1531602458",
+          "name": "滇越铁路昆明站南站房旧址",
+          "category": "历史文化",
+          "district": "官渡区",
+          "nearest_metro": {
+            "station": "塘子巷",
+            "lines": [
+              "2",
+              "6"
+            ],
+            "distance_m": 282
+          }
+        }
+      ]
+    },
+    {
+      "id": "theme-guandu-dounan-night",
+      "title": "古滇文博与斗南鲜花夜游线",
+      "subtitle": "下午看省博古滇青铜器、逛官渡古镇吃官渡粑粑，晚上直奔亚洲最大鲜花夜市",
+      "recommended_duration": "下午 + 晚上",
+      "best_season": "四季皆宜",
+      "suggested_metro": [
+        "1号线/4号线 斗南、4号线 金桂街"
+      ],
+      "stops": [
+        {
+          "landmark_id": "way/631619836",
+          "name": "云南省博物馆（新馆）",
+          "category": "文博书店",
+          "district": "官渡区",
+          "nearest_metro": {
+            "station": "新亚洲体育城",
+            "lines": [
+              "1"
+            ],
+            "distance_m": 1617
+          }
+        },
+        {
+          "landmark_id": "way/1354812529",
+          "name": "官渡古镇",
+          "category": "历史文化",
+          "district": "官渡区",
+          "nearest_metro": {
+            "station": "星耀路",
+            "lines": [
+              "1"
+            ],
+            "distance_m": 1273
+          }
+        },
+        {
+          "landmark_id": "way/1167253062",
+          "name": "斗南花卉市场",
+          "category": "街区夜市",
+          "district": "呈贡区",
+          "nearest_metro": {
+            "station": "金桂街",
+            "lines": [
+              "4"
+            ],
+            "distance_m": 273
+          }
+        }
+      ]
+    },
+    {
+      "id": "theme-north-gardens-spring",
+      "title": "北市园林、赏花与城市日落线",
+      "subtitle": "串联世博园、金殿、植物园、黑龙潭与教场中路/长虫山，承包昆明四季花事与夜景",
+      "recommended_duration": "1～2 天按需拆分",
+      "best_season": "冬赏梅 / 春看樱花蓝花楹 / 秋看枫香大道",
+      "suggested_metro": [
+        "5号线 世博园/圆通山",
+        "2号线 北辰/霖雨桥"
+      ],
+      "stops": [
+        {
+          "landmark_id": "way/35842505",
+          "name": "昆明动物园（圆通山）",
+          "category": "公园湿地",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "圆通山",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 318
+          }
+        },
+        {
+          "landmark_id": "way/37835966",
+          "name": "教场中路（蓝花楹大道）",
+          "category": "街区夜市",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "苏家塘",
+            "lines": [
+              "4"
+            ],
+            "distance_m": 483
+          }
+        },
+        {
+          "landmark_id": "node/2940691486",
+          "name": "长虫山",
+          "category": "自然山岳",
+          "district": "五华区",
+          "nearest_metro": {
+            "station": "羊肠村",
+            "lines": [
+              "2"
+            ],
+            "distance_m": 4216
+          }
+        },
+        {
+          "landmark_id": "way/278023746",
+          "name": "昆明世博园",
+          "category": "商圈休闲",
+          "district": "盘龙区",
+          "nearest_metro": {
+            "station": "世博园",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 1161
+          }
+        },
+        {
+          "landmark_id": "relation/16237244",
+          "name": "金殿风景名胜区",
+          "category": "历史文化",
+          "district": "盘龙区",
+          "nearest_metro": {
+            "station": "世博园",
+            "lines": [
+              "5"
+            ],
+            "distance_m": 2512
+          }
+        },
+        {
+          "landmark_id": "way/303018152",
+          "name": "昆明植物园",
+          "category": "公园湿地",
+          "district": "盘龙区",
+          "nearest_metro": {
+            "station": "龙头街",
+            "lines": [
+              "2"
+            ],
+            "distance_m": 3355
+          }
+        },
+        {
+          "landmark_id": "way/735432189",
+          "name": "黑龙潭公园",
+          "category": "公园湿地",
+          "district": "盘龙区",
+          "nearest_metro": {
+            "station": "龙头街",
+            "lines": [
+              "2"
+            ],
+            "distance_m": 3348
+          }
+        },
+        {
+          "landmark_id": "way/797908220",
+          "name": "昆明瀑布公园",
+          "category": "公园湿地",
+          "district": "盘龙区",
+          "nearest_metro": {
+            "station": "龙头街",
+            "lines": [
+              "2"
+            ],
+            "distance_m": 2046
+          }
+        }
+      ]
+    },
+    {
+      "id": "theme-suburban-wonders",
+      "title": "昆明远郊自然奇观（1日周边游）",
+      "subtitle": "喀斯特石林、溶洞峡谷与滇中第一高山",
+      "recommended_duration": "每处独立 1 天",
+      "best_season": "石林/九乡四季；轿子山冬雪夏杜鹃",
+      "suggested_metro": [
+        "昆明南站高铁至石林西站 / 城际客运或自驾"
+      ],
+      "stops": [
+        {
+          "landmark_id": "relation/21669396",
+          "name": "石林风景区",
+          "category": "自然山岳",
+          "district": "石林彝族自治县",
+          "nearest_metro": {
+            "station": "昆明南火车站",
+            "lines": [
+              "1",
+              "4"
+            ],
+            "distance_m": 47154
+          }
+        },
+        {
+          "landmark_id": "way/762393800",
+          "name": "九乡风景区",
+          "category": "自然山岳",
+          "district": "宜良县",
+          "nearest_metro": {
+            "station": "机场中心",
+            "lines": [
+              "6"
+            ],
+            "distance_m": 45961
+          }
+        },
+        {
+          "landmark_id": "way/1144268623",
+          "name": "轿子山风景区",
+          "category": "自然山岳",
+          "district": "禄劝彝族苗族自治县",
+          "nearest_metro": {
+            "station": "龙头街",
+            "lines": [
+              "2"
+            ],
+            "distance_m": 108862
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+《昆明漫游》第一版 - 交付 GPT / Codex 一站式技术与数据交接文档（v1.2）
+更新日期：2026-12-26 | 数据目录：C:\Users\高玉奇\.gemini\antigravity\scratch\kunming-map-data
+
+================================================================
+一、V1 产品范围与核心机制对齐
+================================================================
+- 定位：个人不断生长的昆明城市探索地图（离线优先、0 元、无账号、无付费服务、无站内复杂导航、无地点照片）。
+- 4 大核心功能：城市地图 / 地点收藏 / 地图点亮 / 随机发现（需在顶栏或悬浮栏提供显式按钮）。
+- 4 大探索分类（与数据字段 explore_category / explore_categories 完全对齐）：
+  散步拍照 | 风土人情 | 地道美食 | 购物淘货
+- 3 种地点状态（与数据字段 status / default_status 完全对齐）：
+  * discovered（新发现，蓝）：默认加载内置 90 处核验地标中的 87 处非交通枢纽作为初始种子池，支持“加入想去”或“直接点亮”。
+  * want（想去，琥珀）：从抖音等平台收藏或由“新发现”转入，支持“点亮地点”。
+  * lit（已点亮，绿）：去过的地方；点击点亮时弹出极轻 1 行表单（自动记点亮日期 lit_at + 可选填一句话真实感受 visit_note 与复刷意愿 revisit_intent）。
+- 区域探索：结合 geo/kunming-districts.geojson（14 区县真实边界）展示各区点亮进度（如“五华区：已点亮 X / Y”），点击自动缩放聚焦并高亮边界。
+- 地铁显隐：右上角“地铁线路”改为可展开浮层（总开关 + 1~6 号线带官方配色独立开关），直接读取 metro/line-1.geojson ~ line-6.geojson。
+
+================================================================
+二、离线录点与低摩擦体验要求（解决刷抖音收藏痛点）
+================================================================
+开源离线地图不含商业小店搜索（已实测 OSM 无“馨香烤屋（凯苑店）”“瑞士园公园”“精品淘宝城”），因此“+ 添加地点”须支持：
+1. 允许“先收藏、后标坐标”（location_pending: true, coordinates: null），刷抖音时 5 秒记下店名+分类+收藏理由+来源平台即可入库。
+2. 地图点选/长按落点，并支持选择“附近地铁站”让地图快速飞到目标片区微调落点。
+3. 支持粘贴经纬度落点；提供“来自高德/腾讯坐标（GCJ-02）”勾选框，勾选后自动做 GCJ-02 -> WGS-84 纠偏再存入。
+4. 详情卡提供 0 成本外部快捷按钮：高德导航（免 Key URI 唤起，出口将 WGS-84 转 GCJ-02）+ 小红书/大众点评关键词搜索。
+5. 备份与跨设备互通：本地 IndexedDB 持久化；“备份”支持一键导出 JSON 与导入智能合并（按 id 保留 updated_at 较新者，deleted: true 软删除）。
+
+================================================================
+三、已就绪并全量校验通过的离线数据包（v1.2，总计 27.37 MB，全部 WGS-84）
+================================================================
+所有文件已通过脚本 0 报错校验（详见 manifest.json 与 DATA_SOURCES_AND_LICENSE.md）：
+1. 离线矢量底图（tiles/）
+   - tiles/kunming.pmtiles (24.96 MB)：Protomaps 2026-12-26 构建裁剪，Zoom 0~14，覆盖昆明全域。
+   - tiles/style-kunming-light.json (14.3 KB)：MapLibre GL v8 浅色中文离线样式（23 图层）。
+   - tiles/assets/ (~0.6 MB)：离线浅色精灵图 + Latin 字体切片。
+   * 必须设置 localIdeographFontFamily: '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif' 离线渲染中文。
+   * 若启用 PWA 缓存，.pmtiles 依赖 HTTP Range (206)，不可用默认全量 Precache，须走支持 rangeRequests 的 CacheFirst。
+2. 基础地理与地标（geo/）
+   - geo/kunming-city.geojson (1 要素, 367 KB)
+   - geo/kunming-districts.geojson (14 要素, 618 KB，昆明全部 7区1市6县)
+   - geo/kunming-lakes.geojson (28 要素, 594 KB，含滇池含草海、阳宗海、翠湖、松华坝水库等)
+   - geo/kunming-panlong-river.geojson (2 要素, 8.2 KB，盘龙江主城段)
+   - geo/kunming-landmarks.geojson (90 要素, 61.8 KB)：已补齐 explore_category / explore_categories / default_status("discovered") / opening_hours("待核实") / nearest_metro；其中 3 处交通枢纽标记 is_transport_hub=true，请排除出随机漫游推荐池。
+3. 地铁分线路（metro/，已排除在建线路）
+   - metro/line-1.geojson (22 站：主线18 + 支线4，2 段无重叠轨道)
+   - metro/line-2.geojson ~ line-6.geojson (14 / 20 / 29 / 22 / 8 站)
+   - metro/stations-all.geojson (103 座去重运营站 + 11 座换乘站)
+4. 主题清单与个人模板（curated/ & templates/）
+   - curated/themes-and-routes.json (7 条昆明主题路线，47 站，均绑定真实 landmark_id)
+   - templates/personal-places.template.json (已对齐 v1.2 字段：status 三态、4 分类、location_pending、lit_at、visit_note、revisit_intent、source_platform、collect_reason、opening_hours)
+
+================================================================
+四、硬性工程与合规约束
+================================================================
+1. 地图组件封装独立 MapAdapter，持久化数据统一 WGS-84，仅在唤起高德导航或粘贴高德坐标时做坐标转换。
+2. 禁止编造任何未核实的模拟地点或假坐标；地图角落保留署名 "© OpenStreetMap contributors (ODbL)"。
+3. 电脑端保持概念图的大地图 + 右侧列表布局，手机端同步做好可收起底部抽屉（Bottom Sheet）与离线 PWA 支持。

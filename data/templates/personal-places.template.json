@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.2",
+  "app_name": "昆明漫游",
+  "coord_system": "WGS84",
+  "exported_at": "2026-12-26T23:50:00+08:00",
+  "status_enum": {
+    "discovered": "新发现",
+    "want": "想去",
+    "lit": "已点亮"
+  },
+  "explore_category_enum": [
+    "散步拍照",
+    "风土人情",
+    "地道美食",
+    "购物淘货"
+  ],
+  "merge_strategy_note": "离线备份/导入合并规则：按 id 匹配并保留 updated_at 较新者；删除采用 deleted=true 软删除避免跨设备同步复活。支持 location_pending=true（coordinates=null）的待定位收藏，方便刷抖音时先记名字、后标坐标。",
+  "places": [
+    {
+      "id": "sample-lit-001",
+      "is_sample": true,
+      "name": "翠湖公园（已点亮示例）",
+      "explore_category": "散步拍照",
+      "explore_categories": [
+        "散步拍照"
+      ],
+      "status": "lit",
+      "coord_system": "WGS84",
+      "coordinates": [
+        102.702584,
+        25.051474
+      ],
+      "location_pending": false,
+      "linked_landmark_id": "way/24044964",
+      "district": "五华区",
+      "near_metro_hint": "圆通山",
+      "source_platform": "内置探索库",
+      "collect_reason": "冬季看红嘴鸥顺路逛讲武堂与文林街",
+      "opening_hours": "待核实",
+      "lit_at": "2026-12-20",
+      "visit_note": "上午光线柔和人少，值得复刷",
+      "revisit_intent": "recommended",
+      "tags": [
+        "观鸥",
+        "老城"
+      ],
+      "created_at": "2026-12-20T10:00:00+08:00",
+      "updated_at": "2026-12-20T15:30:00+08:00",
+      "deleted": false
+    },
+    {
+      "id": "sample-want-002",
+      "is_sample": true,
+      "name": "昆明瀑布公园（想去示例）",
+      "explore_category": "散步拍照",
+      "explore_categories": [
+        "散步拍照"
+      ],
+      "status": "want",
+      "coord_system": "WGS84",
+      "coordinates": [
+        102.763801,
+        25.130006
+      ],
+      "location_pending": false,
+      "linked_landmark_id": "way/797908220",
+      "district": "盘龙区",
+      "near_metro_hint": "北部汽车站",
+      "source_platform": "抖音",
+      "collect_reason": "刷到很壮观的人工大瀑布，晴天想去拍一组照片",
+      "opening_hours": "待核实",
+      "lit_at": null,
+      "visit_note": "",
+      "revisit_intent": null,
+      "tags": [
+        "人工瀑布",
+        "免费"
+      ],
+      "created_at": "2026-12-26T20:00:00+08:00",
+      "updated_at": "2026-12-26T20:00:00+08:00",
+      "deleted": false
+    },
+    {
+      "id": "sample-pending-003",
+      "is_sample": true,
+      "name": "待定位收藏示例（如抖音刷到的小店）",
+      "explore_category": "地道美食",
+      "explore_categories": [
+        "地道美食"
+      ],
+      "status": "want",
+      "coord_system": "WGS84",
+      "coordinates": null,
+      "location_pending": true,
+      "linked_landmark_id": null,
+      "district": "官渡区",
+      "near_metro_hint": "菊华",
+      "source_platform": "抖音",
+      "collect_reason": "刷到推荐但还没来得及查准确坐标，先记下来稍后点图补标",
+      "opening_hours": "待核实",
+      "lit_at": null,
+      "visit_note": "",
+      "revisit_intent": null,
+      "tags": [
+        "夜宵"
+      ],
+      "created_at": "2026-12-26T23:00:00+08:00",
+      "updated_at": "2026-12-26T23:00:00+08:00",
+      "deleted": false
+    },
+    {
+      "id": "sample-want-004",
+      "is_sample": true,
+      "name": "大观篆新农贸市场（地道美食示例）",
+      "explore_category": "地道美食",
+      "explore_categories": [
+        "地道美食",
+        "购物淘货"
+      ],
+      "status": "want",
+      "coord_system": "WGS84",
+      "coordinates": [
+        102.690834,
+        25.039779
+      ],
+      "location_pending": false,
+      "linked_landmark_id": "way/37594906",
+      "district": "五华区",
+      "near_metro_hint": "潘家湾",
+      "source_platform": "内置探索库",
+      "collect_reason": "豆花米线、甜白酒、木姜子鸡脚一站打卡",
+      "opening_hours": "待核实",
+      "lit_at": null,
+      "visit_note": "",
+      "revisit_intent": null,
+      "tags": [
+        "菜市场",
+        "米线"
+      ],
+      "created_at": "2026-12-26T23:10:00+08:00",
+      "updated_at": "2026-12-26T23:10:00+08:00",
+      "deleted": false
+    }
+  ]
+}
